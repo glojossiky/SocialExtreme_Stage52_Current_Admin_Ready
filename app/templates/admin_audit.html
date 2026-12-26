@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Security & Audit · Social Extreme{% endblock %}
+{% block content %}<section class="panel"><h1>Security & Audit Logs</h1><h2>Audit</h2>{% for a in logs %}<div class="listrow">{{a.created_at}} · @{{a.actor.username if a.actor else 'system'}} · <b>{{a.action}}</b> · {{a.target_type}} {{a.target_id or ''}} · {{a.details}}</div>{% endfor %}<h2>Security events</h2>{% for e in security_events %}<div class="listrow">{{e.created_at}} · <b>{{e.severity}}</b> · {{e.event_type}} · {{e.details}}</div>{% endfor %}</section>{% endblock %}

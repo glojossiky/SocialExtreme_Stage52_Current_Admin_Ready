@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Payment #{{ tx.id }} · Social Extreme{% endblock %}{% block content %}
+<section class="hero"><span class="eyebrow">PAYMENT TRANSACTION</span><h1>#{{ tx.id }} · {{ tx.kind|title }}</h1><p>{{ tx.description }}</p></section>
+<section class="card"><div class="grid2"><div><strong>Amount</strong><p>₦{{ '%.2f'|format(tx.amount_minor/100) }} {{ tx.currency }}</p></div><div><strong>Status</strong><p>{{ tx.status }}</p></div><div><strong>Provider</strong><p>{{ tx.provider }}</p></div><div><strong>Provider reference</strong><p>{{ tx.provider_reference }}</p></div><div><strong>Idempotency key</strong><p>{{ tx.idempotency_key }}</p></div><div><strong>Created</strong><p>{{ tx.created_at }}</p></div></div></section>
+<section class="card"><h2>Ledger entries</h2>{% for e in entries %}<div class="comments"><strong>{{ e.direction|title }}</strong><span>₦{{ '%.2f'|format(e.amount_minor/100) }} · balance after ₦{{ '%.2f'|format(e.balance_after_minor/100) }}</span></div>{% else %}<p class="muted">No balance movement is recorded for this transaction yet.</p>{% endfor %}</section>
+{% endblock %}

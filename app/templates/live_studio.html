@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Live Studio — Social Extreme{% endblock %}{% block content %}
+<h1>🎙️ Live Studio</h1><p>Create and manage Live Video and Live Radio broadcasts.</p>
+<p><a class="button" href="{{ url_for('live.create') }}">Create Broadcast</a></p>
+<h2>Live Now</h2><div class="grid">{% for b in live %}<article class="card"><h3>🔴 {{ b.title }}</h3><p>{{ b.broadcast_type|title }} · {{ b.viewer_count }} viewers</p><a href="{{ url_for('live.room',broadcast_id=b.id) }}">Join Broadcast</a></article>{% else %}<p>No public broadcasts are live.</p>{% endfor %}</div>
+<h2>My Broadcasts</h2><div class="grid">{% for b in mine %}<article class="card"><h3>{{ b.title }}</h3><p>{{ b.broadcast_type|title }} · {{ b.status }}</p><a href="{{ url_for('live.room',broadcast_id=b.id) }}">Open Studio</a></article>{% else %}<p>Create your first broadcast.</p>{% endfor %}</div>{% endblock %}

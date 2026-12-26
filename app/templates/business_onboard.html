@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Business Profile — Social Extreme{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Business profile</h1>
+  <p>Enter the details you want associated with your advertising account.</p>
+  <form method="post" action="{{ url_for('advertising.onboard') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Business name <input name="business_name" value="{{ profile.business_name if profile else '' }}" required maxlength="180"></label>
+    <label>Website <input name="website_url" type="url" value="{{ profile.website_url if profile else '' }}" placeholder="https://example.com"></label>
+    <label>Country code <input name="country_code" value="{{ profile.country_code if profile else 'NG' }}" maxlength="8"></label>
+    <label>Currency <input name="currency" value="{{ profile.currency if profile else 'NGN' }}" maxlength="8"></label>
+    <button type="submit">Save business profile</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Advertising Moderation — Social Extreme{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Advertising moderation</h1>
+  <p>Review pending creatives before they are displayed to users.</p>
+  {% for review in reviews %}
+    <article class="card">
+      <h3>Review #{{ review.id }}</h3>
+      {% if review.creative %}
+        <p><strong>{{ review.creative.headline }}</strong></p><p>{{ review.creative.body }}</p>
+        <p>Campaign: {{ review.creative.campaign.name if review.creative.campaign else 'Unknown' }}</p>
+        {% if review.creative.destination_url %}<p>Destination: {{ review.creative.destination_url }}</p>{% endif %}
+      {% endif %}
+      <form method="post" action="{{ url_for('advertising.moderation_decision', review_id=review.id, decision='approved') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Approve</button></form>
+      <form method="post" action="{{ url_for('advertising.moderation_decision', review_id=review.id, decision='rejected') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Reason <input name="reason" maxlength="500"></label><button>Reject</button></form>
+    </article>
+  {% else %}
+    <p>There are no pending advertising reviews.</p>
+  {% endfor %}
+</section>
+{% endblock %}

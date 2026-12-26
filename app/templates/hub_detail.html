@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<article class="card"><h2>{{ hub.name }}</h2><p>{{ hub.description }}</p><p><strong>Team members:</strong> {{ members|length }}</p>
+{% if membership %}{% if membership.role != 'owner' %}<form method="post" action="{{ url_for('org.leave',slug=hub.slug) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Leave Hub</button></form>{% else %}<span class="badge">Owner</span>{% endif %}{% else %}<form method="post" action="{{ url_for('org.join',slug=hub.slug) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Join Hub</button></form>{% endif %}</article>
+<section class="card"><h3>Team</h3>{% for m in members %}<p><a href="{{ url_for('web.profile',username=m.user.username) }}">@{{ m.user.username }}</a> — {{ m.role }}</p>{% endfor %}</section>
+{% endblock %}

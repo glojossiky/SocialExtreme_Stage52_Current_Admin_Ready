@@ -1,0 +1,59 @@
+services:
+  app:
+    build: .
+    env_file: .env.production
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    expose: ["5000"]
+    command: gunicorn --worker-class gthread --threads 100 --workers ${WEB_WORKERS:-1} --bind 0.0.0.0:5000 wsgi:app
+    restart: unless-stopped
+  worker:
+    build: .
+    env_file: .env.production
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    command: celery -A worker.celery worker --loglevel=INFO -Q default,media,live,notifications,financial,advertising,maintenance
+    restart: unless-stopped
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: social_extreme
+      POSTGRES_USER: social_extreme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [social_extreme_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U social_extreme -d social_extreme"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [social_extreme_redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  live:
+    image: bluenviron/mediamtx:latest
+    volumes:
+      - ./deploy/live/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "1935:1935"
+      - "8890:8890/udp"
+      - "8888:8888"
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.29-alpine
+    depends_on: [app]
+    ports: ["80:80"]
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./app/static:/app/app/static:ro
+    restart: unless-stopped
+volumes:
+  social_extreme_pg:
+  social_extreme_redis:

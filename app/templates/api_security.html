@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}API Security · Social Extreme{% endblock %}{% block content %}
+<section class="hero compact-hero"><span class="eyebrow">DEVELOPER SECURITY</span><h1>API credentials</h1><p>Create scoped application credentials as the API ecosystem expands.</p></section>
+{% if new_key %}<section class="card"><h2>Copy this key now</h2><p>It will not be displayed again.</p><code>{{ new_key }}</code></section>{% endif %}
+<section class="card"><h2>Create API key</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="label" placeholder="Application name"><button>Create key</button></form></section>
+<section class="card"><h2>Your keys</h2>{% for k in keys or [] %}<div class="listrow"><span>{{ k.label }} · {{ k.key_prefix }} · {{ 'Active' if k.active else 'Revoked' }}</span>{% if k.active %}<form method="post" action="{{ url_for('trust_safety.revoke_api_key',key_id=k.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Revoke</button></form>{% endif %}</div>{% else %}<p>No API keys.</p>{% endfor %}</section>{% endblock %}

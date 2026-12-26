@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Create Campaign — Social Extreme{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Create advertising campaign</h1>
+  <form method="post" action="{{ url_for('advertising.new_campaign') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Campaign name <input name="name" required maxlength="180"></label>
+    <label>Objective
+      <select name="objective">
+        <option value="awareness">Awareness</option><option value="traffic">Traffic</option>
+        <option value="engagement">Engagement</option><option value="conversion">Conversion</option>
+      </select>
+    </label>
+    <label>Daily budget (minor currency units) <input type="number" min="0" name="daily_budget_minor" value="0"></label>
+    <label>Total budget (minor currency units) <input type="number" min="0" name="total_budget_minor" value="0"></label>
+    <label>Region/state code <input name="region_code" value="{{ profile.country_code }}" maxlength="16"></label>
+    <label>Minimum audience age <input type="number" min="13" max="120" name="age_min"></label>
+    <label>Maximum audience age <input type="number" min="13" max="120" name="age_max"></label>
+    <label>Audience interests <input name="interests" placeholder="business, technology"></label>
+    <button type="submit">Create campaign</button>
+  </form>
+</section>
+{% endblock %}

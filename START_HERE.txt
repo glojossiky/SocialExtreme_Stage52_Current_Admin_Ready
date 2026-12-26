@@ -1,0 +1,18 @@
+SOCIAL EXTREME STAGE 52 — START HERE (WINDOWS)
+
+EASIEST WAY
+1. Extract this ZIP into a new folder, for example C:\SocialExtreme.
+2. Open that folder in File Explorer.
+3. Double-click RUN_SOCIAL_EXTREME.bat.
+   OR open this folder in VS Code, open Terminal, type: python run.py, and press Enter.
+4. The first run creates a private Python environment and installs required packages. Keep the internet connection on and wait; this may take several minutes.
+5. When the server starts, the website should open in your browser at http://127.0.0.1:5000.
+6. Keep the terminal window open while using the site. Press Ctrl+C in that window to stop it.
+
+IMPORTANT
+- Do not run the project from inside the ZIP preview. Extract it first.
+- Do not copy your old .env file or old database into this clean repair folder. The launcher creates a new development .env and SQLite database automatically.
+- If package installation fails, check your internet connection and run python run.py again.
+- If a Python traceback appears after installation, take a screenshot that includes the last part of the terminal error and send it for troubleshooting.
+- The local launcher is for development. Production PostgreSQL/Redis/Celery, object storage/CDN, FFmpeg/MediaMTX streaming, and payment/push providers need separate configuration. No real payment or payout is activated by this local demo.
+- Keep .env private; never publish it or share its secret values.

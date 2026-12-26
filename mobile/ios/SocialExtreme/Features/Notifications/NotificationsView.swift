@@ -1,0 +1,2 @@
+import SwiftUI
+struct NotificationsView: View { @State private var text="Loading notifications…"; var body: some View { List { Text(text); Button("Refresh") { Task { await load() } } }.navigationTitle("Notifications").task { await load() } }; private func load() async { do { let d=try await MobileAPI.shared.notifications(); text=String(data:d,encoding:.utf8) ?? "No notifications" } catch { text="You're all caught up." } } }

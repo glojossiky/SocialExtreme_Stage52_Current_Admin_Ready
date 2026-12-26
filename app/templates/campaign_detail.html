@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ campaign.name }} — Business Advertising{% endblock %}
+{% block content %}
+<section class="card">
+  <a href="{{ url_for('advertising.dashboard') }}">← Business advertising</a>
+  <h1>{{ campaign.name }}</h1>
+  <p>Status: <strong>{{ campaign.status }}</strong> · Objective: {{ campaign.objective }}</p>
+  <p>Daily budget: {{ campaign.currency }} {{ (campaign.daily_budget_minor or 0) / 100 }} · Total budget: {{ campaign.currency }} {{ (campaign.total_budget_minor or 0) / 100 }} · Spend: {{ campaign.currency }} {{ (campaign.spent_minor or 0) / 100 }}</p>
+  <div class="grid">
+    <article class="card"><h3>Impressions</h3><strong>{{ stats.get('impression', 0) }}</strong></article>
+    <article class="card"><h3>Clicks</h3><strong>{{ stats.get('click', 0) }}</strong></article>
+    <article class="card"><h3>Conversions</h3><strong>{{ stats.get('conversion', 0) }}</strong></article>
+  </div>
+  <h2>Creatives</h2>
+  {% for creative in creatives %}<article class="card"><strong>{{ creative.headline }}</strong><p>{{ creative.body }}</p><p>Status: {{ creative.status }}</p></article>{% else %}<p>No creatives yet.</p>{% endfor %}
+  <h3>Add creative</h3>
+  <form method="post" action="{{ url_for('advertising.creative', campaign_id=campaign.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Headline <input name="headline" required maxlength="180"></label>
+    <label>Body <textarea name="body"></textarea></label>
+    <label>Media URL <input name="media_url" type="url"></label>
+    <label>Destination URL <input name="destination_url" type="url"></label>
+    <label>Call to action <input name="call_to_action" value="Learn More"></label>
+    <button type="submit">Add creative</button>
+  </form>
+  <div class="actions">
+    <form method="post" action="{{ url_for('advertising.campaign_status', campaign_id=campaign.id, action='submit') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Submit for review</button></form>
+    <form method="post" action="{{ url_for('advertising.campaign_status', campaign_id=campaign.id, action='pause') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Pause campaign</button></form>
+    <form method="post" action="{{ url_for('advertising.campaign_status', campaign_id=campaign.id, action='resume') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Resume campaign</button></form>
+    <form method="post" action="{{ url_for('advertising.billing', campaign_id=campaign.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Funding intent (minor units) <input type="number" name="amount_minor" min="1" required></label><button>Create funding intent</button></form>
+  </div>
+  <h2>Recent activity</h2>
+  {% for event in events %}<p>{{ event.created_at }} · {{ event.event_type }} · {{ event.country_code }} · {{ event.device_type }}</p>{% else %}<p>No activity recorded yet.</p>{% endfor %}
+</section>
+{% endblock %}

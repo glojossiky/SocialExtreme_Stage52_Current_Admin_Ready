@@ -1,0 +1,99 @@
+services:
+  gateway:
+    build: .
+    env_file: .env.production
+    environment:
+      APP_INSTANCE_ID: gateway-01
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    ports: ["8000:5000"]
+    command: gunicorn --worker-class gthread --threads 50 --workers ${GATEWAY_WORKERS:-2} --bind 0.0.0.0:5000 wsgi:app
+    depends_on: [redis, db]
+    restart: unless-stopped
+  identity:
+    build: ./services/identity
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  social:
+    build: ./services/social
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  messaging:
+    build: ./services/messaging
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  media:
+    build: ./services/media
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  live:
+    build: ./services/live
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  creator:
+    build: ./services/creator
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  payments:
+    build: ./services/payments
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  advertising:
+    build: ./services/advertising
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  marketplace:
+    build: ./services/marketplace
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  events:
+    build: ./services/events
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  search:
+    build: ./services/search
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  notifications:
+    build: ./services/notifications
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  analytics:
+    build: ./services/analytics
+    environment:
+      SERVICE_MESH_SECRET: ${SERVICE_MESH_SECRET:?set SERVICE_MESH_SECRET}
+    expose: ["8000"]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: social_extreme
+      POSTGRES_USER: social_extreme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    restart: unless-stopped

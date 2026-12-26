@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Business Advertising — Social Extreme{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Business advertising</h1>
+  {% if not profile %}
+    <p>Create a business profile to organise and review your advertising campaigns.</p>
+    <a class="button" href="{{ url_for('advertising.onboard') }}">Set up business profile</a>
+  {% else %}
+    <p><strong>{{ profile.business_name }}</strong> · {{ profile.country_code }} · {{ profile.currency }} · Verification: {{ profile.verification_status }}</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('advertising.new_campaign') }}">Create campaign</a>
+      {% if current_user.role in ['admin', 'moderator'] %}<a class="button" href="{{ url_for('advertising.moderation') }}">Review ads</a>{% endif %}
+    </div>
+    <h2>Your campaigns</h2>
+    {% for campaign in campaigns %}
+      <article class="card">
+        <h3><a href="{{ url_for('advertising.campaign', campaign_id=campaign.id) }}">{{ campaign.name }}</a></h3>
+        <p>Status: {{ campaign.status }} · Objective: {{ campaign.objective }}</p>
+        <p>Daily budget: {{ campaign.currency }} {{ (campaign.daily_budget_minor or 0) / 100 }} · Total budget: {{ campaign.currency }} {{ (campaign.total_budget_minor or 0) / 100 }}</p>
+      </article>
+    {% else %}
+      <p>No campaigns have been created yet.</p>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

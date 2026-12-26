@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDisplayName</key><string>Social Extreme</string>
+<key>API_BASE_URL</key><string>https://api.socialextreme.app</string>
+<key>NSCameraUsageDescription</key><string>Social Extreme uses the camera for posts, stories and live broadcasting.</string>
+<key>NSMicrophoneUsageDescription</key><string>Social Extreme uses the microphone for podcasts, radio and live broadcasting.</string>
+<key>NSUserNotificationUsageDescription</key><string>Social Extreme sends notifications for messages, live broadcasts and social activity.</string>
+<key>UIBackgroundModes</key><array><string>audio</string><string>processing</string><string>remote-notification</string></array>
+</dict></plist>

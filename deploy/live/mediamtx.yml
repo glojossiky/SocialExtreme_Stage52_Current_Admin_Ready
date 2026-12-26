@@ -1,0 +1,19 @@
+# Stage 39: dedicated live media server.
+# RTMP/SRT ingest is terminated here; HLS is served to viewers.
+logLevel: info
+rtmp: yes
+rtmpAddress: :1935
+srt: yes
+srtAddress: :8890
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentCount: 6
+hlsSegmentDuration: 1s
+api: yes
+apiAddress: :9997
+metrics: yes
+metricsAddress: :9998
+paths:
+  all_others:
+    source: publisher

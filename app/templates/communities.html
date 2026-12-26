@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<section class="card"><h2>Communities</h2><p>Find people around shared interests, projects and conversations.</p>
+<form method="post" action="{{ url_for('community.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="name" placeholder="Community name" maxlength="120" required><textarea name="description" placeholder="Description"></textarea><button>Create community</button></form></section>
+<div class="grid">{% for c in communities %}<article class="card"><h3>{{ c.name }}</h3><p>{{ c.description }}</p><a href="{{ url_for('community.detail',community_id=c.id) }}">Open community</a></article>{% else %}<article class="card">No communities yet.</article>{% endfor %}</div>
+{% endblock %}

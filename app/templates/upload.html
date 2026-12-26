@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Media Studio — Social Extreme{% endblock %}{% block content %}
+<section class="hero"><span class="eyebrow">SOCIAL EXTREME · STAGE 4</span><h1>Media Studio</h1><p>Upload images, videos and podcast/audio files. You can also publish an image/video/audio as a 24-hour Story.</p></section>
+<section class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Choose media</label><input type="file" name="file" accept="image/*,video/*,audio/*" required><label>Caption</label><textarea name="caption" maxlength="500" placeholder="Add a caption…"></textarea><label class="check"><input type="checkbox" name="make_story" value="1"> Publish as a 24-hour Story</label><button type="submit">Upload securely</button></form></section>
+<section class="card"><h2>Upload limits</h2><p class="muted">Images: 15 MB · Audio: 50 MB · Video: 100 MB. Only approved extensions and matching media types are accepted.</p></section>
+{% endblock %}

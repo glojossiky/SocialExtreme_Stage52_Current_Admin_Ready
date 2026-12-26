@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Privacy Controls · Social Extreme{% endblock %}{% block content %}
+<section class="hero compact-hero"><span class="eyebrow">PRIVACY</span><h1>Your data, your controls</h1><p>Use these tools for account portability and account deactivation.</p></section>
+<section class="card"><h2>Export my data</h2><p>Download a JSON copy of core account, posts, notifications, media metadata and analytics records.</p><a class="button" href="{{ url_for('trust_safety.export_data') }}">Export data</a></section>
+<section class="card"><h2>Deactivate and anonymize</h2><p>This development workflow disables the account and anonymizes its main identity fields.</p><form method="post" action="{{ url_for('trust_safety.delete_account') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="confirmation" placeholder="Type DELETE" required><button class="danger">Delete account</button></form></section>{% endblock %}
