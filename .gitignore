@@ -11,6 +11,16 @@ instance/
 *.sqlite
 *.sqlite3
 
+# QA reports and native build artifacts
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+mobile/android/.gradle/
+mobile/android/**/build/
+mobile/ios/.build/
+*.xcresult/
+
 # User uploads, logs and generated assets
 uploads/
 media/

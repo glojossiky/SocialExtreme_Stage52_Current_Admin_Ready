@@ -6,7 +6,7 @@ data class DeepLink(val route: String, val id: String? = null)
 
 object DeepLinkRouter {
     fun parse(uri: Uri): DeepLink? {
-        if (uri.scheme != "https" || uri.host != "socialextreme.example") return null
+        if (uri.scheme != "https" || uri.host != "socialextreme.app") return null
         val parts = uri.pathSegments.filter { it.isNotBlank() }
         if (parts.isEmpty()) return DeepLink("home")
         return when (parts.first()) {

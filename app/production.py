@@ -4,8 +4,9 @@ All integrations are optional in local development. Production can enable
 PostgreSQL, Redis, object storage and background workers through environment
 variables without changing application code.
 """
-import os, time, uuid, logging
-from flask import Blueprint, jsonify, g, request
+import json, os, time, uuid, logging
+from datetime import datetime, timezone
+from flask import Blueprint, jsonify, g, has_request_context, request
 
 bp = Blueprint('production', __name__)
 
@@ -13,9 +14,37 @@ _started = time.time()
 _request_counts = {'total': 0, 'errors': 0}
 
 
+class StructuredJsonFormatter(logging.Formatter):
+    def format(self, record):
+        payload = {
+            'timestamp': datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+            'level': record.levelname,
+            'logger': record.name,
+            'message': record.getMessage(),
+        }
+        for key in (
+            'event', 'http_method', 'http_route', 'http_status', 'duration_ms',
+            'service', 'slo_name', 'availability', 'target_availability',
+            'incident_id', 'alert_key', 'status', 'severity',
+        ):
+            value = getattr(record, key, None)
+            if value is not None:
+                payload[key] = value
+        if has_request_context():
+            for key in ('request_id', 'trace_id', 'span_id', 'correlation_id'):
+                value = getattr(g, key, None)
+                if value:
+                    payload[key] = value
+        if record.exc_info:
+            payload['exception_type'] = record.exc_info[0].__name__
+        return json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
+
+
 def configure_logging(app):
     level = getattr(logging, os.getenv('LOG_LEVEL', 'INFO').upper(), logging.INFO)
     logging.basicConfig(level=level, format='%(asctime)s %(levelname)s %(name)s %(message)s')
+    for handler in logging.getLogger().handlers:
+        handler.setFormatter(StructuredJsonFormatter())
     app.logger.setLevel(level)
 
 

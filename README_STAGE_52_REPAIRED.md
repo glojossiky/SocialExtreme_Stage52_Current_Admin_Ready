@@ -47,5 +47,11 @@ The local launcher is for development only. It uses SQLite and the Flask-SocketI
 - `/gateway/health` — Stage 52 gateway health
 - `/gateway/routes` — gateway route map
 - `/enterprise/observability/trace` — request/trace/correlation IDs for the current request
+- `/enterprise/observability/` — Stage 53 administrator operations dashboard
+- `/enterprise/observability/metrics` — Stage 53 Prometheus request metrics
 
 The gateway is an application-level control-plane foundation. It is not a replacement for a production ingress proxy/API gateway such as Nginx, Traefik, Kong, Envoy, or a managed cloud gateway.
+
+See [README_STAGE_53.md](README_STAGE_53.md) for Stage 53 deployment, schema, and monitoring integration details.
+
+See [README_STAGE_54.md](README_STAGE_54.md) for automated backend, browser, mobile, payment, load, and CI checks.

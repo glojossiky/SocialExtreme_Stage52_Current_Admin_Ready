@@ -1,6 +1,6 @@
 import hashlib
 import secrets
-from datetime import timedelta
+from datetime import timedelta, timezone
 from functools import wraps
 from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from werkzeug.security import check_password_hash
@@ -17,6 +17,14 @@ def _hash(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
 
 
+def _token_expired(expires_at):
+    if expires_at is None:
+        return True
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    return expires_at <= now()
+
+
 def _bearer():
     header = request.headers.get('Authorization', '')
     if not header.startswith('Bearer '):
@@ -27,7 +35,7 @@ def _bearer():
 def _device_for_token(raw):
     from .models import MobileSessionToken
     row = MobileSessionToken.query.filter_by(access_token_hash=_hash(raw), revoked_at=None).first()
-    if not row or row.access_expires_at <= now():
+    if not row or _token_expired(row.access_expires_at):
         return None
     row.last_used_at = now()
     return row
@@ -138,7 +146,7 @@ def refresh():
         return jsonify(error='invalid_request'), 400
     from .models import MobileSessionToken
     old = MobileSessionToken.query.filter_by(refresh_token_hash=_hash(raw), revoked_at=None).order_by(MobileSessionToken.created_at.desc()).first()
-    if not old or old.refresh_expires_at <= now():
+    if not old or _token_expired(old.refresh_expires_at):
         return jsonify(error='invalid_refresh_token'), 401
     user = db.session.get(User, old.user_id)
     device = db.session.get(__import__('app.models', fromlist=['MobileDevice']).MobileDevice, old.device_id)

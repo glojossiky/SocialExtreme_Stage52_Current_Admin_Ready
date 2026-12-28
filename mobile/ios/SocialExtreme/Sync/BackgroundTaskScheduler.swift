@@ -1,4 +1,6 @@
 import Foundation
+
+#if canImport(BackgroundTasks)
 import BackgroundTasks
 
 final class BackgroundTaskScheduler {
@@ -10,6 +12,7 @@ final class BackgroundTaskScheduler {
             schedule()
         }
     }
+    #endif
 
     static func schedule() {
         let request = BGAppRefreshTaskRequest(identifier: refreshIdentifier)

@@ -19,3 +19,8 @@ boto3>=1.40,<2
 # Stage 37 production push integration
 PyJWT>=2.10,<3
 google-auth>=2.40,<3
+
+# Stage 53 OpenTelemetry tracing and optional OTLP export
+opentelemetry-api>=1.30,<2
+opentelemetry-sdk>=1.30,<2
+opentelemetry-exporter-otlp-proto-http>=1.30,<2

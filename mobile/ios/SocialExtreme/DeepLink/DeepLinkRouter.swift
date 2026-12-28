@@ -4,7 +4,7 @@ enum DeepLinkRoute: Equatable { case home, post(String), profile(String), podcas
 
 struct DeepLinkRouter {
     static func route(_ url: URL) -> DeepLinkRoute? {
-        guard url.scheme == "https", url.host == "socialextreme.example" else { return nil }
+        guard url.scheme == "https", url.host == "socialextreme.app" else { return nil }
         let parts = url.pathComponents.filter { $0 != "/" && !$0.isEmpty }
         guard let first = parts.first else { return .home }
         let id = parts.dropFirst().first ?? ""

@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 @main
@@ -11,4 +12,5 @@ struct SocialExtremeApp: App {
             else { NavigationStack { LoginView { authenticated = true } } }
         }
     }
+    #endif
 }

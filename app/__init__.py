@@ -141,6 +141,7 @@ def create_app():
     from .live_engagement import bp as live_engagement
     from .api_gateway_stage52 import bp as api_gateway_stage52
     from .observability_stage52 import bp as observability_stage52, init_trace
+    from .observability_stage53 import register as register_observability_stage53
 
     blueprints = [
         media_processing_api, live_streaming, live_advanced, live_studio, live_engagement,
@@ -154,11 +155,13 @@ def create_app():
         microservices_stage51, api_gateway_stage52, observability_stage52,
     ]
     csrf.exempt(mobile_api)  # Native API uses bearer tokens, not browser cookie auth.
+    csrf.exempt(financial_production)  # Financial mobile API also uses bearer tokens.
     for blueprint in blueprints:
         app.register_blueprint(blueprint)
 
     # Add trace/correlation IDs after the common production request context is installed.
     init_trace(app)
+    register_observability_stage53(app)
 
     @login.user_loader
     def load_user(user_id):

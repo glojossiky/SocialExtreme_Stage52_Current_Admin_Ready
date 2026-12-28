@@ -104,4 +104,4 @@ def verification_action(request_id,action):
         v.status='verified'; v.badge_type='identity'; v.verified_at=now(); db.session.add(v)
         db.session.add(ReputationEvent(user_id=item.user_id,event_type='verification',points=100,reference_type='verification',reference_id=item.id))
     db.session.commit(); flash('Verification request updated.','success'); return redirect(url_for('admin.verification_queue'))
-flaAS
+flash

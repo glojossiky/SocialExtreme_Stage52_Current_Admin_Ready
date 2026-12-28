@@ -6,6 +6,7 @@ plugins {
 
 android { namespace = "com.socialextreme.app"; compileSdk = 35
     buildFeatures { buildConfig = true }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     defaultConfig {
         buildConfigField("String", "API_BASE_URL", "\"${project.findProperty(\"API_BASE_URL\") ?: \"http://10.0.2.2:5000\"}\"")
         applicationId = "com.socialextreme.app"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0.0"
@@ -30,4 +31,6 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

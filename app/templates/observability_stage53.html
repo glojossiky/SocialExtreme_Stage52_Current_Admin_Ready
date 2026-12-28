@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Enterprise Operations · Social Extreme{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Enterprise Operations</h1>
+  <p>Stage 53 observability, SLOs, uptime, errors, incidents, and audit history.</p>
+  <div class="grid">
+    <div class="card"><b>{{ metrics.requests }}</b><span>Requests this process</span></div>
+    <div class="card"><b>{{ metrics.errors }}</b><span>5xx responses</span></div>
+    <div class="card"><b>{{ metrics.routes }}</b><span>Routes observed</span></div>
+    <div class="card"><b>{{ incidents|selectattr('status','in',['open','acknowledged'])|list|length }}</b><span>Active incidents</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Service health</h2>
+  {% for service in services %}
+  <div class="listrow"><b>{{ service.service }}</b> · {{ service.status }} · {{ service.details }}</div>
+  {% endfor %}
+  <form method="post" action="{{ url_for('observability_stage53.run_uptime_checks') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button>Run configured uptime checks</button>
+  </form>
+  <p>Schedule <code>flask --app wsgi:app observability-check-uptime</code> for recurring probes.</p>
+</section>
+
+<section class="panel">
+  <h2>Service-level objectives</h2>
+  {% for row in slos %}
+  <div class="listrow">
+    <b>{{ row.objective.service }} · {{ row.objective.name }}</b>
+    · {{ row.snapshot.state }}
+    · target {{ '%.3f'|format(row.objective.target_availability * 100) }}%
+    · availability {% if row.snapshot.availability is none %}no data{% else %}{{ '%.3f'|format(row.snapshot.availability * 100) }}%{% endif %}
+    · {{ row.snapshot.requests }} requests / {{ row.objective.window_minutes }}m
+    {% if row.objective.target_latency_ms %}· latency compliance {% if row.snapshot.latency_compliance is none %}no data{% else %}{{ '%.2f'|format(row.snapshot.latency_compliance * 100) }}%{% endif %}{% endif %}
+    {% if row.snapshot.error_budget_remaining_pct is not none %}· budget remaining {{ row.snapshot.error_budget_remaining_pct }}%{% endif %}
+    <form method="post" action="{{ url_for('observability_stage53.set_slo_enabled',slo_id=row.objective.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="enabled" value="{{ 'false' if row.objective.enabled else 'true' }}">
+      <button>{{ 'Disable' if row.objective.enabled else 'Enable' }}</button>
+    </form>
+  </div>
+  {% else %}<p>No SLOs configured yet.</p>{% endfor %}
+  <form method="post" action="{{ url_for('observability_stage53.create_slo') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" maxlength="120" required></label>
+    <label>Service <input name="service" value="social-extreme" maxlength="80" required></label>
+    <label>Availability target (0–1) <input name="target_availability" type="number" min="0.0001" max="1" step="0.0001" value="0.999" required></label>
+    <label>Latency target (ms; 0 disables) <input name="target_latency_ms" type="number" min="0" max="600000" value="0"></label>
+    <label>Window (minutes) <input name="window_minutes" type="number" min="1" max="43200" value="60" required></label>
+    <label>Minimum requests <input name="minimum_requests" type="number" min="1" value="10" required></label>
+    <button>Create SLO</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Incident management</h2>
+  <form method="post" action="{{ url_for('observability_stage53.create_incident') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" maxlength="180" required></label>
+    <label>Service <input name="service" maxlength="80" required></label>
+    <label>Severity
+      <select name="severity"><option>warning</option><option>critical</option><option>high</option><option>info</option></select>
+    </label>
+    <label>Details <textarea name="details" maxlength="4000"></textarea></label>
+    <button>Open incident</button>
+  </form>
+  {% for incident in incidents %}
+  <div class="listrow">
+    <b>#{{ incident.id }} {{ incident.severity|upper }} · {{ incident.title }}</b>
+    · {{ incident.service }} · {{ incident.status }} · {{ incident.created_at }}
+    {% if incident.details %}<p>{{ incident.details }}</p>{% endif %}
+    {% if incident.status != 'resolved' %}
+      {% if incident.status == 'open' %}
+      <form method="post" action="{{ url_for('observability_stage53.update_incident',incident_id=incident.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="acknowledged"><button>Acknowledge</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('observability_stage53.update_incident',incident_id=incident.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="resolved"><button>Resolve</button>
+      </form>
+    {% endif %}
+  </div>
+  {% else %}<p>No incidents recorded.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Error tracking</h2>
+  {% for error in errors %}
+  <div class="listrow">
+    <b>{{ error.error_type }}</b> · {{ error.endpoint }} · {{ error.occurrence_count }} occurrences · last seen {{ error.last_seen }}
+    · trace <code>{{ error.trace_id or 'unavailable' }}</code>
+    {% if error.resolved_at %}
+      · resolved {{ error.resolved_at }}
+    {% else %}
+      <form method="post" action="{{ url_for('observability_stage53.resolve_error',error_id=error.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Resolve</button>
+      </form>
+    {% endif %}
+  </div>
+  {% else %}<p>No unhandled application errors recorded.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Recent uptime probes</h2>
+  {% for check in uptime_checks %}
+  <div class="listrow">{{ check.checked_at }} · <b>{{ check.service }}: {{ check.status }}</b> · HTTP {{ check.status_code or '—' }} · {{ check.latency_ms }} ms{% if check.details %} · {{ check.details }}{% endif %}</div>
+  {% else %}<p>No uptime probes recorded. Configure <code>UPTIME_CHECKS</code> and schedule the check command.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Operational audit trail</h2>
+  {% for event in audit_events %}
+  <div class="listrow">{{ event.created_at }} · @{{ event.actor.username if event.actor else 'system' }} · <b>{{ event.action }}</b> · {{ event.details }}</div>
+  {% else %}<p>No operational audit events yet.</p>{% endfor %}
+  <p><a href="{{ url_for('observability_stage53.overview') }}">JSON operations overview</a> · <a href="{{ url_for('observability_stage53.prometheus_metrics') }}">Prometheus metrics</a> · <a href="{{ url_for('admin.dashboard') }}">Admin center</a></p>
+</section>
+{% endblock %}

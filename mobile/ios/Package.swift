@@ -3,12 +3,19 @@ import PackageDescription
 
 let package = Package(
     name: "SocialExtreme",
-    platforms: [.iOS(.v16)],
+    platforms: [.iOS(.v16), .macOS(.v13)],
     products: [.library(name: "SocialExtreme", targets: ["SocialExtreme"])],
-    dependencies: [
-        .package(url: "https://github.com/socketio/socket.io-client-swift.git", from: "16.0.0")
-    ],
+    dependencies: [],
     targets: [
-        .target(name: "SocialExtreme", dependencies: [.product(name: "SocketIO", package: "socket.io-client-swift")])
+        .target(
+            name: "SocialExtreme",
+            path: "SocialExtreme",
+            sources: [
+                "DeepLink/DeepLinkRouter.swift",
+                "Live/LiveSessionPolicy.swift",
+                "Sharing/ShareRouter.swift"
+            ]
+        ),
+        .testTarget(name: "SocialExtremeTests", dependencies: ["SocialExtreme"])
     ]
 )

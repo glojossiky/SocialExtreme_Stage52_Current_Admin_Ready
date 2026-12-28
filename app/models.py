@@ -1731,3 +1731,70 @@ class EnterpriseIncident(db.Model):
     created_at=db.Column(db.DateTime,default=now,index=True)
     resolved_at=db.Column(db.DateTime)
     creator=db.relationship('User',foreign_keys=[created_by])
+
+
+class OperationalSLO(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    name=db.Column(db.String(120),nullable=False)
+    service=db.Column(db.String(80),nullable=False,index=True)
+    target_availability=db.Column(db.Float,default=0.999,nullable=False)
+    target_latency_ms=db.Column(db.Integer,default=0,nullable=False)
+    window_minutes=db.Column(db.Integer,default=60,nullable=False)
+    minimum_requests=db.Column(db.Integer,default=10,nullable=False)
+    enabled=db.Column(db.Boolean,default=True,nullable=False)
+    created_by=db.Column(db.Integer,db.ForeignKey('user.id'))
+    created_at=db.Column(db.DateTime,default=now,nullable=False)
+    updated_at=db.Column(db.DateTime,default=now,nullable=False)
+    __table_args__=(db.UniqueConstraint('service','name',name='uq_operational_slo_service_name'),)
+
+
+class OperationalIncident(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    title=db.Column(db.String(180),nullable=False)
+    service=db.Column(db.String(80),nullable=False,index=True)
+    severity=db.Column(db.String(20),default='warning',nullable=False,index=True)
+    status=db.Column(db.String(20),default='open',nullable=False,index=True)
+    source=db.Column(db.String(40),default='manual',nullable=False)
+    alert_key=db.Column(db.String(180),index=True)
+    details=db.Column(db.Text,default='')
+    created_by=db.Column(db.Integer,db.ForeignKey('user.id'))
+    created_at=db.Column(db.DateTime,default=now,nullable=False,index=True)
+    updated_at=db.Column(db.DateTime,default=now,nullable=False)
+    resolved_at=db.Column(db.DateTime)
+    creator=db.relationship('User',foreign_keys=[created_by])
+    events=db.relationship('OperationalIncidentEvent',back_populates='incident',
+                           cascade='all, delete-orphan',order_by='OperationalIncidentEvent.created_at')
+
+
+class OperationalIncidentEvent(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    incident_id=db.Column(db.Integer,db.ForeignKey('operational_incident.id'),nullable=False,index=True)
+    actor_id=db.Column(db.Integer,db.ForeignKey('user.id'))
+    event_type=db.Column(db.String(40),nullable=False)
+    details=db.Column(db.String(2000),default='')
+    created_at=db.Column(db.DateTime,default=now,nullable=False,index=True)
+    incident=db.relationship('OperationalIncident',back_populates='events')
+    actor=db.relationship('User',foreign_keys=[actor_id])
+
+
+class OperationalErrorGroup(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    fingerprint=db.Column(db.String(64),unique=True,nullable=False,index=True)
+    error_type=db.Column(db.String(180),nullable=False)
+    endpoint=db.Column(db.String(180),default='')
+    request_id=db.Column(db.String(100),default='')
+    trace_id=db.Column(db.String(100),default='')
+    occurrence_count=db.Column(db.Integer,default=1,nullable=False)
+    first_seen=db.Column(db.DateTime,default=now,nullable=False,index=True)
+    last_seen=db.Column(db.DateTime,default=now,nullable=False,index=True)
+    resolved_at=db.Column(db.DateTime)
+
+
+class OperationalUptimeCheck(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    service=db.Column(db.String(100),nullable=False,index=True)
+    status=db.Column(db.String(20),nullable=False,index=True)
+    status_code=db.Column(db.Integer)
+    latency_ms=db.Column(db.Integer,default=0,nullable=False)
+    details=db.Column(db.String(500),default='')
+    checked_at=db.Column(db.DateTime,default=now,nullable=False,index=True)
